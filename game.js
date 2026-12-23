@@ -717,43 +717,42 @@
       ctx.translate(sx, sy);
     }
 
-    // 1. Midnight Stadium Background
-    const skyGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-    skyGrad.addColorStop(0, '#091326');
-    skyGrad.addColorStop(0.5, '#0f244a');
-    skyGrad.addColorStop(1, '#1b3566');
-    ctx.fillStyle = skyGrad;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Stadium Stands & Floodlights
-    ctx.fillStyle = '#0a1630';
-    ctx.fillRect(0, 0, canvas.width * 0.18, canvas.height);
-    ctx.fillRect(canvas.width * 0.82, 0, canvas.width * 0.18, canvas.height);
-
-    // Stadium floodlight beams
-    ctx.fillStyle = 'rgba(56, 189, 248, 0.04)';
-    ctx.beginPath();
-    ctx.moveTo(0, 0); ctx.lineTo(canvas.width * 0.4, canvas.height);
-    ctx.lineTo(canvas.width * 0.2, canvas.height); ctx.closePath(); ctx.fill();
-
+    // 1. Daytime Olympic Stadium Background (Mowed Green Turf + Terracotta Track)
     const roadLeft = canvas.width * 0.18;
     const roadRight = canvas.width * 0.82;
     const roadWidth = roadRight - roadLeft;
     const laneWidth = roadWidth / 3;
 
-    // Tartan Track Running Surface (Crimson Track)
-    ctx.fillStyle = '#991b1b';
-    ctx.fillRect(roadLeft, 0, roadWidth, canvas.height);
-
-    // Track Texture Stripes
-    ctx.fillStyle = '#7f1d1d';
-    for (let y = -60 + trackScrollOffset; y < canvas.height; y += 60) {
-      ctx.fillRect(roadLeft, y, roadWidth, 20);
+    // Fresh Mowed Stadium Grass Infields
+    ctx.fillStyle = '#22c55e';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = '#16a34a';
+    for (let y = -80 + (trackScrollOffset % 80); y < canvas.height; y += 80) {
+      ctx.fillRect(0, y, canvas.width, 40);
     }
 
-    // Neon Track Divider Lines
-    ctx.strokeStyle = '#f8fafc';
-    ctx.lineWidth = 3.5;
+    // White Stadium Curbing along Track Edges
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(roadLeft - 10, 0, 10, canvas.height);
+    ctx.fillRect(roadRight, 0, 10, canvas.height);
+
+    // Warm Olympic Tartan Running Track
+    const trackGrad = ctx.createLinearGradient(roadLeft, 0, roadRight, 0);
+    trackGrad.addColorStop(0, '#c2410c');
+    trackGrad.addColorStop(0.5, '#ea580c');
+    trackGrad.addColorStop(1, '#c2410c');
+    ctx.fillStyle = trackGrad;
+    ctx.fillRect(roadLeft, 0, roadWidth, canvas.height);
+
+    // Subtle Track Distance Markers
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+    for (let y = -60 + trackScrollOffset; y < canvas.height; y += 60) {
+      ctx.fillRect(roadLeft, y, roadWidth, 6);
+    }
+
+    // Crisp White Chalk Lane Lines
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 4;
     ctx.beginPath();
     ctx.moveTo(roadLeft, 0); ctx.lineTo(roadLeft, canvas.height);
     ctx.moveTo(roadLeft + laneWidth, 0); ctx.lineTo(roadLeft + laneWidth, canvas.height);
@@ -761,43 +760,40 @@
     ctx.moveTo(roadRight, 0); ctx.lineTo(roadRight, canvas.height);
     ctx.stroke();
 
-    // 2. Render Approaching Answer Gate Row
+    // 2. Render Approaching Answer Gate Row (Bright Stadium Scoreboards)
     if (activeGate) {
       activeGate.options.forEach(opt => {
         const laneX = getLaneCenterX(opt.lane);
         ctx.save();
         ctx.translate(laneX, activeGate.y);
 
-        // Gate Token Chassis
-        ctx.fillStyle = '#0f1d38';
+        // Ground shadow
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.25)';
         ctx.beginPath();
-        ctx.roundRect(-46, -24, 92, 48, 10);
+        ctx.roundRect(-48, -18, 96, 50, 12);
         ctx.fill();
 
-        ctx.strokeStyle = '#38bdf8';
-        ctx.lineWidth = 3;
+        // Crisp White Gate Board
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.roundRect(-48, -24, 96, 48, 12);
+        ctx.fill();
+        ctx.strokeStyle = '#ea580c';
+        ctx.lineWidth = 4;
         ctx.stroke();
 
-        // Inner Banner
-        ctx.fillStyle = '#1e3a6a';
-        ctx.beginPath();
-        ctx.roundRect(-40, -18, 80, 36, 6);
-        ctx.fill();
-
         // Answer Digits
-        ctx.fillStyle = '#fcd34d';
-        ctx.font = "900 22px 'JetBrains Mono', monospace";
+        ctx.fillStyle = '#0f172a';
+        ctx.font = "900 23px 'Fredoka', cursive, sans-serif";
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.shadowColor = 'rgba(0, 0, 0, 0.9)';
-        ctx.shadowBlur = 4;
         ctx.fillText(opt.value, 0, 1);
 
         ctx.restore();
       });
     }
 
-    // 3. Render Hurdles
+        // 3. Render Hurdles
     obstacles.forEach(obs => {
       const obsX = getLaneCenterX(obs.lane);
       ctx.save();
